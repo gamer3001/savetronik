@@ -1,348 +1,562 @@
+
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Savetronik - Réparation électronique et réemploi à Provin et dans la MEL</title>
-  <meta name="description" content="Association à but non lucratif pour la réduction des déchets électroniques, la réparation au composant et le reconditionnement matériel à Provin, Bauvin et dans la Métropole Européenne de Lille.">
-  <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SaveTronik — Réparation & Seconde vie électronique</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ecru: {
+              DEFAULT: '#F5F2EB',
+              light: '#FAF8F3',
+              dark: '#E8E3D7',
+            },
+            forest: {
+              DEFAULT: '#1E4635',
+              light: '#295C46',
+              dark: '#143024',
+            },
+            ochre: {
+              DEFAULT: '#C99A2E',
+              light: '#D9AE48',
+              dark: '#A67C1E',
+            },
+            ink: '#1C2420'
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Space Grotesk', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Texture subtile façon papier recyclé / coton écru */
+    body {
+      background-color: #F5F2EB;
+      color: #1C2420;
+    }
+    .pcb-grid {
+      background-image: radial-gradient(#1E4635 0.75px, transparent 0.75px);
+      background-size: 24px 24px;
+      opacity: 0.06;
+    }
+    .embroidered-shadow {
+      filter: drop-shadow(0px 1px 1px rgba(20, 48, 36, 0.25));
+    }
+  </style>
 </head>
-<body>
+<body class="font-sans antialiased selection:bg-forest selection:text-ecru">
 
-  <a href="#contenu-principal" class="visuellement-cache">Aller au contenu principal</a>
+  <!-- Barre supérieure de démonstration : Sélecteur de Prototype & Nuancier -->
+  <div class="bg-forest-dark text-ecru text-xs py-2.5 px-4 border-b border-forest-light/40">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-ochre"></span>
+        <span class="font-medium tracking-wide uppercase text-[11px] text-ecru/90">Simulateur Charte Graphique — Palette 3</span>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="text-ecru/70 mr-1 hidden md:inline">Tester le logo :</span>
+        <button onclick="setLogo('gear')" id="btn-logo-gear" class="logo-switch-btn px-2.5 py-1 rounded bg-ochre text-forest-dark font-semibold transition cursor-pointer">
+          Proto 2 : Engrenage
+        </button>
+        <button onclick="setLogo('laptop')" id="btn-logo-laptop" class="logo-switch-btn px-2.5 py-1 rounded bg-forest-light/60 text-ecru hover:bg-forest-light transition cursor-pointer">
+          Proto 3 : Laptop
+        </button>
+        <button onclick="setLogo('monogram')" id="btn-logo-monogram" class="logo-switch-btn px-2.5 py-1 rounded bg-forest-light/60 text-ecru hover:bg-forest-light transition cursor-pointer">
+          Planche 1 : Monogramme ST
+        </button>
+      </div>
+    </div>
+  </div>
 
-  <header class="entete">
-    <div class="conteneur conteneur--large entete__interieur">
-      <a href="index.html" class="marque" aria-label="Accueil Savetronik">SAVETRONIK</a>
-      <button class="nav-bouton" id="btn-menu" aria-label="Menu de navigation" aria-expanded="false" aria-controls="nav-principale">MENU</button>
-      <nav class="nav" id="nav-principale">
-        <a href="index.html" aria-current="page">Accueil</a>
-        <a href="projets.html">Projets</a>
-        <a href="avantages.html">Avantages</a>
-        <a href="atelier.html">Atelier &amp; Dons</a>
-        <a href="contact.html">Contact</a>
+  <!-- Navigation Principale -->
+  <header class="sticky top-0 z-40 bg-ecru/95 backdrop-blur-sm border-b border-forest/15">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between">
+      <!-- Logo Dynamique SaveTronik -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div id="header-logo-container" class="w-11 h-11 rounded-xl bg-ecru-light border border-forest/20 flex items-center justify-center shadow-xs group-hover:border-ochre transition">
+          <!-- Injecté par JS -->
+        </div>
+        <div class="flex flex-col">
+          <span class="font-display font-bold text-xl tracking-tight text-forest leading-none">
+            Save<span class="text-ochre-dark">Tronik</span>
+          </span>
+          <span class="text-[11px] font-medium text-ink/65 tracking-wider uppercase mt-0.5">Atelier & Reconditionnement</span>
+        </div>
+      </a>
+
+      <!-- Liens Desktop -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-ink/85">
+        <a href="#mission" class="hover:text-forest transition">Notre Mission</a>
+        <a href="#ateliers" class="hover:text-forest transition">Ateliers Réparation</a>
+        <a href="#charte" class="hover:text-forest transition">Aperçu Textile & Badge</a>
+        <a href="#contact" class="hover:text-forest transition">Nous trouver</a>
       </nav>
+
+      <!-- Bouton CTA -->
+      <div class="flex items-center gap-3">
+        <a href="#deposer" class="inline-flex items-center gap-2 bg-forest hover:bg-forest-light text-ecru font-medium text-sm px-4 py-2.5 rounded-lg transition shadow-xs">
+          <span>Déposer un appareil</span>
+          <svg class="w-4 h-4 text-ochre-light" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+          </svg>
+        </a>
+      </div>
     </div>
   </header>
 
-  <main id="contenu-principal">
+  <!-- Section Hero -->
+  <section class="relative overflow-hidden border-b border-forest/15">
+    <div class="absolute inset-0 pcb-grid pointer-events-none"></div>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-16 md:py-24 relative">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        
+        <!-- Colonne Texte -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-ecru-light border border-forest/20 text-xs font-semibold text-forest">
+            <span class="w-2 h-2 rounded-full bg-ochre"></span>
+            Association loi 1901 — Électronique durable
+          </div>
 
-    <section class="section premier-ecran">
-      <div class="conteneur conteneur--large colonnes colonnes--asym">
-        <div class="pile">
-          <h1 class="premier-ecran__titre">Le droit à la réparation et la remise en service des appareils électroniques à Provin et dans la MEL</h1>
-          <p class="premier-ecran__texte">
-            L'association Savetronik, établie à Provin (59185), remet en service vos équipements électroniques par le diagnostic et la réparation au niveau composant. Nous intervenons pour la réduction des déchets d'équipements électriques et électroniques à Provin, Bauvin, dans le secteur des Weppes et la Métropole Européenne de Lille.
+          <h1 class="font-display text-4xl sm:text-5xl lg:text-[52px] font-bold text-forest leading-[1.1] tracking-tight">
+            Ne jetez plus vos appareils, <span class="underline decoration-ochre decoration-4 underline-offset-4">réparons-les</span> ensemble.
+          </h1>
+
+          <p class="text-base sm:text-lg text-ink/80 max-w-2xl leading-relaxed">
+            SaveTronik diagnostique, répare et reconditionne vos ordinateurs, smartphones et consoles. Chaque composant sauvé prolonge la durée de vie de nos ressources et rend le numérique accessible à tous.
           </p>
-          <div class="reperes">
-            <span>DIAGNOSTIC // FR-4</span>
-            <span>59185 PROVIN</span>
-            <span>LOI 1901</span>
-          </div>
-          <p style="margin-top: var(--espace-m); margin-bottom: 0;">
-            <a href="contact.html" class="bouton">Demander un diagnostic</a>
-          </p>
-        </div>
 
-        <div class="premier-ecran__media">
-          <canvas id="globe-3d" aria-label="Globe 3D filaire de la Terre tournant doucement au repos et plus vite lors du défilement vers le bas"></canvas>
-          <p class="legende">GLOBE TERRESTRE 3D // Rotation continue au repos - Accélération au défilement vers le bas</p>
-        </div>
-      </div>
-    </section>
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a href="#deposer" class="px-6 py-3.5 rounded-lg bg-forest hover:bg-forest-light text-ecru font-semibold text-sm transition shadow-sm flex items-center gap-2.5">
+              <span>Planifier un diagnostic gratuit</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-ochre"></span>
+            </a>
+            <a href="#ateliers" class="px-6 py-3.5 rounded-lg bg-ecru-light hover:bg-ecru-dark text-forest font-semibold text-sm border-2 border-ochre/80 transition">
+              Rejoindre un atelier bénévole
+            </a>
+          </div>
 
-    <section class="section section--teintee">
-      <div class="conteneur conteneur--large">
-        <h2 class="titre-section">Les trois axes de travail de l'atelier</h2>
-        <div class="axes-grid">
-          <div class="pile">
-            <h3>Diagnostic &amp; réparation au composant</h3>
-            <p>Recherche ciblée de pannes sur carte mère, micro-soudure, remplacement de composants CMS défaillants et reconstruction de pistes détériorées pour éviter le remplacement systématique de cartes complètes.</p>
-          </div>
-          <div class="pile">
-            <h3>Reconditionnement de matériel</h3>
-            <p>Collecte, dépollution, tests de charge et remise en service d'ordinateurs, serveurs d'auto-hébergement et matériel informatique destiné au recyclage afin de le réintroduire dans le circuit local.</p>
-          </div>
-          <div class="pile">
-            <h3>Prototypage &amp; modding matériel</h3>
-            <p>Adaptation technique et modernisation d'équipements existants. Intégration de microcontrôleurs ESP32 ou Raspberry Pi, gestion d'éclairages adressables et conception de circuits imprimés spécifiques.</p>
+          <!-- Indicateurs clés -->
+          <div class="grid grid-cols-3 gap-4 pt-6 border-t border-forest/15 max-w-lg">
+            <div>
+              <div class="font-display text-2xl sm:text-3xl font-bold text-forest">78%</div>
+              <div class="text-xs text-ink/70 mt-0.5">d'appareils sauvés de la benne</div>
+            </div>
+            <div>
+              <div class="font-display text-2xl sm:text-3xl font-bold text-ochre-dark">100%</div>
+              <div class="text-xs text-ink/70 mt-0.5">pièces triées & revalorisées</div>
+            </div>
+            <div>
+              <div class="font-display text-2xl sm:text-3xl font-bold text-forest">0 €</div>
+              <div class="text-xs text-ink/70 mt-0.5">le premier diagnostic atelier</div>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
 
-    <section class="section">
-      <div class="conteneur conteneur--large">
-        <h2 class="titre-section">Domaines d'intervention &amp; participation</h2>
-        <ul class="renvois-liste">
-          <li class="renvois-ligne">
-            <h3>Projets techniques</h3>
-            <p>Présentation des interventions concrètes sur cartes électroniques, micro-soudure, réutilisation de serveurs et systèmes embarqués.</p>
-            <a href="projets.html" class="lien-fleche">Consulter les projets</a>
-          </li>
-          <li class="renvois-ligne">
-            <h3>Avantages du modèle</h3>
-            <p>Structure associative à but non lucratif, réparation ciblée au composant et réduction des flux de transport de matériel.</p>
-            <a href="avantages.html" class="lien-fleche">Découvrir les avantages</a>
-          </li>
-          <li class="renvois-ligne">
-            <h3>Atelier et dons</h3>
-            <p>Modalités d'apport de matériel en panne ou inutilisé, sessions de bénévolat technique et partenariats locaux dans la Métropole Européenne de Lille.</p>
-            <a href="atelier.html" class="lien-fleche">Rejoindre l'atelier</a>
-          </li>
-          <li class="renvois-ligne">
-            <h3>Contact &amp; Diagnostic</h3>
-            <p>Coordonnées du siège à Provin et formulaire de demande préalable pour un rendez-vous à l'atelier.</p>
-            <a href="contact.html" class="lien-fleche">Prendre rendez-vous</a>
-          </li>
-        </ul>
-      </div>
-    </section>
+        <!-- Colonne Aperçu Visuel (Carte d'atelier & Nuancier) -->
+        <div class="lg:col-span-5">
+          <div class="bg-ecru-light rounded-2xl border border-forest/20 p-6 sm:p-8 shadow-sm relative">
+            <!-- Petits points dorés façon connecteurs PCB aux 4 coins -->
+            <span class="absolute top-3 left-3 w-2 h-2 rounded-full border border-ochre bg-ochre/30"></span>
+            <span class="absolute top-3 right-3 w-2 h-2 rounded-full border border-ochre bg-ochre/30"></span>
+            <span class="absolute bottom-3 left-3 w-2 h-2 rounded-full border border-ochre bg-ochre/30"></span>
+            <span class="absolute bottom-3 right-3 w-2 h-2 rounded-full border border-ochre bg-ochre/30"></span>
 
-    <section class="section section--inverse">
-      <div class="conteneur conteneur--large pile">
-        <h2 class="titre-section">Ancrage territorial &amp; accès à l'atelier</h2>
-        <p class="texte-large">
-          L'association Savetronik déploie ses actions de proximité sur les communes de Provin, Bauvin, l'ensemble du secteur des Weppes et la Métropole Européenne de Lille.
+            <div class="flex items-center justify-between border-b border-forest/10 pb-4 mb-6">
+              <div>
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-ochre-dark">Identité visuelle active</span>
+                <h2 id="preview-title" class="font-display font-bold text-lg text-forest">Prototype 2 — Engrenage & Power</h2>
+              </div>
+              <span class="px-2.5 py-1 rounded bg-forest/10 text-forest text-xs font-semibold">Palette 3</span>
+            </div>
+
+            <!-- Rendu grand format du logo sélectionné -->
+            <div class="bg-ecru rounded-xl border border-forest/15 p-8 flex flex-col items-center justify-center text-center mb-6">
+              <div id="hero-logo-showcase" class="w-28 h-28 flex items-center justify-center mb-4">
+                <!-- Injecté par JS -->
+              </div>
+              <div class="font-display font-bold text-2xl tracking-tight text-forest">
+                Save<span class="text-ochre-dark">Tronik</span>
+              </div>
+              <p class="text-xs text-ink/60 mt-1">Réparer • Reconditionner • Transmettre</p>
+            </div>
+
+            <!-- Rappel des 3 teintes exactes de la Palette 3 -->
+            <div class="space-y-2">
+              <div class="text-xs font-semibold text-ink/70 uppercase tracking-wider">Nuancier validé :</div>
+              <div class="grid grid-cols-3 gap-2.5 text-xs">
+                <div class="p-2 rounded-lg bg-ecru border border-forest/15 flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-md bg-forest shrink-0 border border-black/10"></span>
+                  <div class="leading-tight">
+                    <div class="font-semibold text-ink">Vert 52</div>
+                    <div class="text-[10px] text-ink/60">Recyclage</div>
+                  </div>
+                </div>
+                <div class="p-2 rounded-lg bg-ecru border border-forest/15 flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-md bg-ochre shrink-0 border border-black/10"></span>
+                  <div class="leading-tight">
+                    <div class="font-semibold text-ink">Doré Y1</div>
+                    <div class="text-[10px] text-ink/60">Contacts PCB</div>
+                  </div>
+                </div>
+                <div class="p-2 rounded-lg bg-ecru border border-forest/15 flex items-center gap-2">
+                  <span class="w-5 h-5 rounded-md bg-ecru-light shrink-0 border border-forest/30"></span>
+                  <div class="leading-tight">
+                    <div class="font-semibold text-ink">Écru 109</div>
+                    <div class="text-[10px] text-ink/60">Textile</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 3 Piliers de l'Association -->
+  <section id="mission" class="py-16 md:py-20 border-b border-forest/15">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="max-w-2xl mb-12">
+        <span class="text-xs font-bold uppercase tracking-wider text-ochre-dark">Nos actions concrètes</span>
+        <h2 class="font-display text-3xl font-bold text-forest mt-1">Trois piliers contre l'obsolescence programmée</h2>
+        <p class="text-ink/75 mt-2 text-sm sm:text-base">
+          De la micro-soudure sur carte mère au don de matériel reconditionné, chaque intervention limite l'empreinte écologique du numérique.
         </p>
-        <p class="note">
-          Modalité d'accès : L'accueil physique au siège et atelier situé à Provin s'effectue sur rendez-vous préalable formulé depuis le site.
-        </p>
-        <p style="margin-top: var(--espace-m); margin-bottom: 0;">
-          <a href="contact.html" class="bouton">Accéder au formulaire de rendez-vous</a>
-        </p>
       </div>
-    </section>
 
-  </main>
-
-  <footer class="pied">
-    <div class="conteneur conteneur--large">
-      <div class="pied__colonnes">
-        <div>
-          <h3 style="font-size: 1.2rem; margin-top: 0; margin-bottom: var(--espace-s);">Savetronik</h3>
-          <p style="font-size: 0.95rem;">
-            Association à but non lucratif (Loi 1901).<br>
-            Objet : Réduction des déchets électroniques, diagnostic, réparation au niveau composant, reconditionnement et adaptation matérielle.
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Pilier 1 -->
+        <div class="bg-ecru-light rounded-xl p-6 border border-forest/15 hover:border-ochre transition">
+          <div class="w-12 h-12 rounded-lg bg-forest text-ochre-light flex items-center justify-center mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-xl text-forest mb-2">1. Réparer & Diagnostiquer</h3>
+          <p class="text-sm text-ink/75 leading-relaxed">
+            Remplacement d'écrans, batteries, connecteurs de charge ou nettoyage thermique sur PC portables, smartphones et consoles de jeu.
           </p>
         </div>
-        <div>
-          <h3 style="font-size: 1.2rem; margin-top: 0; margin-bottom: var(--espace-s);">Arborescence</h3>
-          <ul class="filets" style="font-family: var(--police-mono); font-size: 0.9rem;">
-            <li><a href="index.html">Accueil</a></li>
-            <li><a href="projets.html">Projets techniques</a></li>
-            <li><a href="avantages.html">Avantages du modèle</a></li>
-            <li><a href="atelier.html">Atelier &amp; Dons</a></li>
-            <li><a href="contact.html">Contact &amp; Diagnostic</a></li>
-          </ul>
+
+        <!-- Pilier 2 -->
+        <div class="bg-ecru-light rounded-xl p-6 border border-forest/15 hover:border-ochre transition">
+          <div class="w-12 h-12 rounded-lg bg-forest text-ochre-light flex items-center justify-center mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-xl text-forest mb-2">2. Reconditionner & Recycler</h3>
+          <p class="text-sm text-ink/75 leading-relaxed">
+            Collecte des équipements inutilisés, effacement sécurisé des données, remise à neuf sous Linux/Windows et récupération des composants fonctionnels.
+          </p>
         </div>
-        <div>
-          <h3 style="font-size: 1.2rem; margin-top: 0; margin-bottom: var(--espace-s);">Coordonnées &amp; Siège</h3>
-          <p style="font-family: var(--police-mono); font-size: 0.9rem;">
-            Association Savetronik<br>
-            59185 Provin<br>
-            Secteur : Provin, Bauvin, Weppes, MEL.<br>
-            <em>Accueil uniquement sur rendez-vous.</em>
+
+        <!-- Pilier 3 -->
+        <div class="bg-ecru-light rounded-xl p-6 border border-forest/15 hover:border-ochre transition">
+          <div class="w-12 h-12 rounded-lg bg-forest text-ochre-light flex items-center justify-center mb-5">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+            </svg>
+          </div>
+          <h3 class="font-display font-bold text-xl text-forest mb-2">3. Transmettre les savoirs</h3>
+          <p class="text-sm text-ink/75 leading-relaxed">
+            Ateliers ouverts à tous pour apprendre à ouvrir son appareil sans crainte, comprendre l'électronique et gagner en autonomie technique.
           </p>
         </div>
       </div>
-      <div class="pied__mentions">
-        <span>Savetronik, Association à but non lucratif (Loi 1901), Atelier d'électronique et de réemploi matériel</span>
+    </div>
+  </section>
+
+  <!-- Section Mise en situation : T-Shirt Écru Brodé & Carte Membre -->
+  <section id="charte" class="py-16 md:py-20 bg-ecru-dark/50 border-b border-forest/15">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-ochre-dark">Projection Textile & Supports</span>
+          <h2 class="font-display text-3xl font-bold text-forest mt-1">Rendu réel sur t-shirt écru & badge atelier</h2>
+          <p class="text-ink/75 mt-1 text-sm">
+            Changez de prototype dans la barre tout en haut pour comparer la lisibilité en broderie poitrine.
+          </p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Mockup T-Shirt coton écru -->
+        <div class="bg-ecru-light rounded-2xl border border-forest/20 p-6 sm:p-8 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-forest">T-Shirt Membre (Coton Écru 109)</span>
+            <span class="text-xs text-ink/60">Broderie cœur 5 cm</span>
+          </div>
+
+          <!-- Illustration T-shirt écru avec broderie poitrine -->
+          <div class="relative bg-ecru rounded-xl border border-forest/10 py-8 px-4 flex items-center justify-center overflow-hidden">
+            <svg viewBox="0 0 360 280" class="w-full max-w-xs drop-shadow-sm">
+              <!-- Forme du T-shirt -->
+              <path d="M115 25 L145 25 Q180 48 215 25 L245 25 L325 68 L298 118 L260 98 L260 260 L100 260 L100 98 L62 118 L35 68 Z" fill="#FAF8F3" stroke="#D6CFC0" stroke-width="2"/>
+              <!-- Col -->
+              <path d="M145 25 Q180 54 215 25" fill="none" stroke="#D6CFC0" stroke-width="2.5"/>
+              <path d="M148 25 Q180 45 212 25" fill="none" stroke="#E8E3D7" stroke-width="1.5"/>
+              <!-- Repère poitrine -->
+              <rect x="196" y="84" width="44" height="50" rx="6" fill="none" stroke="#C99A2E" stroke-dasharray="2 2" stroke-width="0.8" opacity="0.6"/>
+            </svg>
+            <!-- Logo superposé côté cœur -->
+            <div class="absolute top-[33%] left-[54%] flex flex-col items-center embroidered-shadow">
+              <div id="tshirt-logo-container" class="w-8 h-8 flex items-center justify-center"></div>
+              <span class="font-display font-bold text-[8px] tracking-tight text-forest mt-0.5">Save<span class="text-ochre-dark">Tronik</span></span>
+            </div>
+          </div>
+
+          <p class="text-xs text-ink/70 mt-4">
+            Le contraste entre le fil <strong>Vert forêt (52)</strong>, la touche <strong>Doré (Y1)</strong> et la maille <strong>Écru (109)</strong> reste parfaitement net même en petit format.
+          </p>
+        </div>
+
+        <!-- Mockup Carte / Étiquette de reconditionnement -->
+        <div class="bg-ecru-light rounded-2xl border border-forest/20 p-6 sm:p-8 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-xs font-bold uppercase tracking-wider text-forest">Étiquette Matériel Reconditionné</span>
+            <span class="text-xs text-ink/60">Support kraft / PVC</span>
+          </div>
+
+          <div class="bg-forest rounded-xl p-6 text-ecru shadow-sm border border-forest-dark flex flex-col justify-between min-h-[230px]">
+            <div class="flex items-start justify-between">
+              <div class="flex items-center gap-3">
+                <div id="badge-logo-container" class="w-11 h-11 rounded-lg bg-ecru flex items-center justify-center p-1.5"></div>
+                <div>
+                  <div class="font-display font-bold text-lg tracking-tight text-ecru">
+                    Save<span class="text-ochre-light">Tronik</span>
+                  </div>
+                  <div class="text-[11px] text-ecru/75">Certificat de seconde vie</div>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded bg-ochre text-forest-dark font-bold text-[10px] uppercase tracking-wider">
+                Testé & Validé
+              </span>
+            </div>
+
+            <div class="my-5 border-y border-ecru/15 py-3 grid grid-cols-2 gap-3 text-xs">
+              <div>
+                <span class="text-ecru/60 block text-[10px] uppercase">Appareil</span>
+                <span class="font-medium">ThinkPad T480 — Révisé</span>
+              </div>
+              <div>
+                <span class="text-ecru/60 block text-[10px] uppercase">Intervention</span>
+                <span class="font-medium text-ochre-light">Pâte thermique + SSD</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-ecru/75">
+              <span>Atelier SaveTronik • Série #2026-042</span>
+              <span class="text-ochre-light font-semibold">savetronik.org</span>
+            </div>
+          </div>
+
+          <p class="text-xs text-ink/70 mt-4">
+            Sur fond inversé <strong>Vert forêt</strong>, l'accent <strong>Jaune doré/moutarde</strong> ressort immédiatement comme repère visuel de qualité.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Formulaire de Dépôt / Contact -->
+  <section id="deposer" class="py-16 md:py-20">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6">
+      <div class="bg-ecru-light rounded-2xl border border-forest/20 p-6 sm:p-10 shadow-xs">
+        <div class="max-w-xl mb-8">
+          <span class="text-xs font-bold uppercase tracking-wider text-ochre-dark">Permanence & Collecte</span>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-forest mt-1">Déposer un appareil à l'atelier</h2>
+          <p class="text-sm text-ink/75 mt-2">
+            Indiquez-nous le type d'équipement et la panne constatée. Un bénévole vous répond pour préparer les outils nécessaires.
+          </p>
+        </div>
+
+        <form onsubmit="handleFormSubmit(event)" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-forest mb-1.5">Votre prénom / nom</label>
+              <input type="text" required placeholder="Ex : Camille Laurent" class="w-full px-3.5 py-2.5 rounded-lg bg-ecru border border-forest/25 text-sm text-ink focus:outline-none focus:border-forest" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-forest mb-1.5">Email de contact</label>
+              <input type="email" required placeholder="camille@exemple.fr" class="w-full px-3.5 py-2.5 rounded-lg bg-ecru border border-forest/25 text-sm text-ink focus:outline-none focus:border-forest" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-forest mb-1.5">Type d'appareil</label>
+              <select class="w-full px-3.5 py-2.5 rounded-lg bg-ecru border border-forest/25 text-sm text-ink focus:outline-none focus:border-forest">
+                <option>Ordinateur portable (Laptop)</option>
+                <option>Smartphone / Tablette</option>
+                <option>Console de jeu / Manette</option>
+                <option>Tour PC / Composants</option>
+                <option>Don de matériel à recycler</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase tracking-wider text-forest mb-1.5">Souhait</label>
+              <select class="w-full px-3.5 py-2.5 rounded-lg bg-ecru border border-forest/25 text-sm text-ink focus:outline-none focus:border-forest">
+                <option>Réparer ensemble en atelier</option>
+                <option>Donner pour reconditionnement</option>
+                <option>Simple diagnostic</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-forest mb-1.5">Description rapide du symptôme</label>
+            <textarea rows="3" required placeholder="Ex : L'ordinateur ne charge plus malgré un chargeur neuf, le port USB-C semble avoir du jeu..." class="w-full px-3.5 py-2.5 rounded-lg bg-ecru border border-forest/25 text-sm text-ink focus:outline-none focus:border-forest"></textarea>
+          </div>
+
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
+            <span class="text-xs text-ink/65">Atelier ouvert les mercredis (17h-20h) et samedis (10h-16h).</span>
+            <button type="submit" class="px-6 py-3 rounded-lg bg-forest hover:bg-forest-light text-ecru font-semibold text-sm transition cursor-pointer">
+              Envoyer la demande de dépôt
+            </button>
+          </div>
+
+          <!-- Message de confirmation sans alert() -->
+          <div id="form-feedback" class="hidden p-4 rounded-lg bg-forest/10 border border-forest/30 text-forest text-sm font-medium">
+            Merci ! Votre demande de diagnostic a bien été enregistrée pour le prochain créneau d'atelier SaveTronik.
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer Vert Forêt -->
+  <footer id="contact" class="bg-forest text-ecru py-12 border-t border-forest-dark">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+      <div class="space-y-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-3 h-3 rounded-full bg-ochre"></span>
+          <span class="font-display font-bold text-xl tracking-tight text-ecru">
+            Save<span class="text-ochre-light">Tronik</span>
+          </span>
+        </div>
+        <p class="text-xs text-ecru/75 max-w-sm leading-relaxed">
+          Association dédiée à la réparation électronique, au réemploi matériel et à la lutte contre les déchets numériques.
+        </p>
+      </div>
+
+      <div class="flex flex-wrap gap-6 text-xs text-ecru/80">
+        <a href="#mission" class="hover:text-ochre-light transition">Mission</a>
+        <a href="#ateliers" class="hover:text-ochre-light transition">Ateliers</a>
+        <a href="#charte" class="hover:text-ochre-light transition">Charte Palette 3</a>
+        <a href="#deposer" class="hover:text-ochre-light transition">Déposer un appareil</a>
+      </div>
+
+      <div class="text-xs text-ecru/65">
+        © 2026 SaveTronik — Charte Palette 3 (Vert 52 • Doré Y1 • Écru 109)
       </div>
     </div>
   </footer>
 
+  <!-- Script de rendu vectoriel des 3 logos avec la Palette 3 -->
   <script>
-    const btnMenu = document.getElementById('btn-menu');
-    const navPrincipale = document.getElementById('nav-principale');
+    const logos = {
+      gear: {
+        title: "Prototype 2 — Engrenage & Power",
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Engrenage Vert Forêt (#1E4635) -->
+            <path d="M44 10H56L58 19.5C61.2 20.5 64.2 22 66.9 23.9L75.8 19.8L84.2 28.2L80.1 37.1C82 39.8 83.5 42.8 84.5 46L94 48V60L84.5 62C83.5 65.2 82 68.2 80.1 70.9L84.2 79.8L75.8 88.2L66.9 84.1C64.2 86 61.2 87.5 58 88.5L56 98H44L42 88.5C38.8 87.5 35.8 86 33.1 84.1L24.2 88.2L15.8 79.8L19.9 70.9C18 68.2 16.5 65.2 15.5 62L6 60V48L15.5 46C16.5 42.8 18 39.8 19.9 37.1L15.8 28.2L24.2 19.8L33.1 23.9C35.8 22 38.8 20.5 42 19.5L44 10Z" fill="#1E4635"/>
+            <!-- Cercle intérieur Écru -->
+            <circle cx="50" cy="54" r="24" fill="#FAF8F3"/>
+            <!-- Symbole Power Doré/Moutarde (#C99A2E) -->
+            <path d="M50 38V52" stroke="#C99A2E" stroke-width="6.5" stroke-linecap="round"/>
+            <path d="M39.5 43.5C36.7 46.2 35 50 35 54.2C35 62.5 41.7 69.2 50 69.2C58.3 69.2 65 62.5 65 54.2C65 50 63.3 46.2 60.5 43.5" stroke="#C99A2E" stroke-width="6.5" stroke-linecap="round"/>
+          </svg>
+        `
+      },
+      laptop: {
+        title: "Prototype 3 — Laptop & Recyclage",
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Coque écran Vert Forêt (#1E4635) -->
+            <rect x="18" y="20" width="64" height="44" rx="6" fill="#1E4635"/>
+            <!-- Écran intérieur Doré doux / Écru (#F5F2EB avec bordure Doré Y1) -->
+            <rect x="24" y="26" width="52" height="32" rx="2.5" fill="#FAF8F3" stroke="#C99A2E" stroke-width="2.5"/>
+            <!-- Base clavier Vert Forêt -->
+            <path d="M10 68H90L85 77C84.2 78.3 82.8 79 81.3 79H18.7C17.2 79 15.8 78.3 15 77L10 68Z" fill="#1E4635"/>
+            <!-- Touchpad Doré -->
+            <rect x="43" y="71" width="14" height="3" rx="1.5" fill="#C99A2E"/>
+            <!-- Flèches de recyclage simplifiées au centre -->
+            <path d="M41 39C42.5 34.5 46.8 32 51.5 32.5C54.5 32.8 57 34.5 58.5 37" stroke="#1E4635" stroke-width="4.2" stroke-linecap="round"/>
+            <path d="M55 37.5H60V32.5" stroke="#1E4635" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M59 45C57.5 49.5 53.2 52 48.5 51.5C45.5 51.2 43 49.5 41.5 47" stroke="#C99A2E" stroke-width="4.2" stroke-linecap="round"/>
+            <path d="M45 46.5H40V51.5" stroke="#C99A2E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        `
+      },
+      monogram: {
+        title: "Planche 1 — Monogramme ST (Recyclage + Outil)",
+        svg: `
+          <svg viewBox="0 0 100 100" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- S formé par deux flèches de recyclage en Vert Forêt (#1E4635) -->
+            <path d="M44 26C35 23 24 27 24 36C24 44 33 47 39 50" stroke="#1E4635" stroke-width="7.5" stroke-linecap="round"/>
+            <path d="M41 21L47 26.5L40 31.5" stroke="#1E4635" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+            
+            <path d="M25 69C34 73 45 69 45 59C45 52 38 49 32 46" stroke="#1E4635" stroke-width="7.5" stroke-linecap="round"/>
+            <path d="M28 74L22 68.5L29 63.5" stroke="#1E4635" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
 
-    if (btnMenu && navPrincipale) {
-      btnMenu.addEventListener('click', () => {
-        const isOpen = navPrincipale.classList.toggle('nav--ouverte');
-        btnMenu.setAttribute('aria-expanded', isOpen);
+            <!-- T stylisé en outil / marteau-tournevis Doré (#C99A2E) & Vert Forêt -->
+            <rect x="55" y="24" width="28" height="10" rx="3" fill="#C99A2E"/>
+            <rect x="65" y="34" width="8" height="40" rx="3" fill="#1E4635"/>
+            <!-- Point de soudure doré -->
+            <circle cx="69" cy="67" r="2.5" fill="#C99A2E"/>
+          </svg>
+        `
+      }
+    };
+
+    function setLogo(key) {
+      const selected = logos[key];
+      if (!selected) return;
+
+      document.getElementById('header-logo-container').innerHTML = selected.svg;
+      document.getElementById('hero-logo-showcase').innerHTML = selected.svg;
+      document.getElementById('tshirt-logo-container').innerHTML = selected.svg;
+      document.getElementById('badge-logo-container').innerHTML = selected.svg;
+      document.getElementById('preview-title').textContent = selected.title;
+
+      // Mise à jour de l'état des boutons
+      document.querySelectorAll('.logo-switch-btn').forEach(btn => {
+        btn.classList.remove('bg-ochre', 'text-forest-dark', 'font-semibold');
+        btn.classList.add('bg-forest-light/60', 'text-ecru');
       });
+      const activeBtn = document.getElementById('btn-logo-' + key);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-forest-light/60', 'text-ecru');
+        activeBtn.classList.add('bg-ochre', 'text-forest-dark', 'font-semibold');
+      }
     }
 
-    (function initTerre3D() {
-      const canvas = document.getElementById('globe-3d');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
+    function handleFormSubmit(e) {
+      e.preventDefault();
+      const feedback = document.getElementById('form-feedback');
+      feedback.classList.remove('hidden');
+      e.target.reset();
+    }
 
-      let width = 0;
-      let height = 0;
-      let radius = 0;
-      let angleY = 0;
-      const angleX = 0.35;
-
-      const baseSpeed = 0.003;
-      let extraSpeed = 0;
-      let lastScrollY = window.scrollY;
-
-      function ajusterTaille() {
-        const dpr = window.devicePixelRatio || 1;
-        const rect = canvas.getBoundingClientRect();
-        width = rect.width;
-        height = rect.height || rect.width;
-        canvas.width = width * dpr;
-        canvas.height = height * dpr;
-        ctx.scale(dpr, dpr);
-        radius = Math.min(width, height) * 0.38;
-      }
-
-      window.addEventListener('resize', ajusterTaille);
-      ajusterTaille();
-
-      window.addEventListener('scroll', () => {
-        const actuelScroll = window.scrollY;
-        const delta = actuelScroll - lastScrollY;
-        if (delta > 0) {
-          extraSpeed += delta * 0.0018;
-        }
-        lastScrollY = actuelScroll;
-      }, { passive: true });
-
-      const latitudes = [-60, -45, -30, -15, 0, 15, 30, 45, 60];
-      const longitudes = [];
-      for (let i = 0; i < 360; i += 20) {
-        longitudes.push(i);
-      }
-
-      const continents = [
-        { lat: 50.5, lon: 2.9, label: "PROVIN / MEL", focal: true },
-        { lat: 48.8, lon: 2.35 }, { lat: 51.5, lon: -0.12 }, { lat: 41.9, lon: 12.5 },
-        { lat: 52.5, lon: 13.4 }, { lat: 55.7, lon: 37.6 }, { lat: 40.4, lon: -3.7 },
-        { lat: 36.7, lon: 3.0 }, { lat: 30.0, lon: 31.2 }, { lat: -4.3, lon: 15.3 },
-        { lat: -26.2, lon: 28.0 }, { lat: 14.7, lon: -17.4 }, { lat: 12.0, lon: 8.5 },
-        { lat: 35.7, lon: 139.7 }, { lat: 31.2, lon: 121.4 }, { lat: 28.6, lon: 77.2 },
-        { lat: 13.7, lon: 100.5 }, { lat: 1.3, lon: 103.8 }, { lat: 25.0, lon: 55.3 },
-        { lat: 40.7, lon: -74.0 }, { lat: 34.0, lon: -118.2 }, { lat: 41.8, lon: -87.6 },
-        { lat: 29.7, lon: -95.3 }, { lat: 45.5, lon: -73.5 }, { lat: 19.4, lon: -99.1 },
-        { lat: -23.5, lon: -46.6 }, { lat: -34.6, lon: -58.4 }, { lat: -12.0, lon: -77.0 },
-        { lat: 4.6, lon: -74.0 }, { lat: -33.8, lon: 151.2 }, { lat: -37.8, lon: 144.9 },
-        { lat: -41.3, lon: 174.7 }
-      ];
-
-      function projeter(latDeg, lonDeg) {
-        const lat = latDeg * Math.PI / 180;
-        const lon = (lonDeg * Math.PI / 180) + angleY;
-
-        const x = Math.cos(lat) * Math.sin(lon);
-        const y = Math.sin(lat);
-        const z = Math.cos(lat) * Math.cos(lon);
-
-        const yRot = y * Math.cos(angleX) - z * Math.sin(angleX);
-        const zRot = y * Math.sin(angleX) + z * Math.cos(angleX);
-
-        return {
-          x: width / 2 + x * radius,
-          y: height / 2 - yRot * radius,
-          z: zRot
-        };
-      }
-
-      function animer() {
-        ctx.clearRect(0, 0, width, height);
-
-        ctx.beginPath();
-        ctx.arc(width / 2, height / 2, radius, 0, Math.PI * 2);
-        ctx.fillStyle = '#EAE6DC';
-        ctx.fill();
-        ctx.strokeStyle = '#C8C2B4';
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        ctx.setLineDash([3, 4]);
-        ctx.strokeStyle = 'rgba(200, 194, 180, 0.5)';
-        ctx.beginPath();
-        ctx.moveTo(width / 2 - radius - 12, height / 2);
-        ctx.lineTo(width / 2 + radius + 12, height / 2);
-        ctx.moveTo(width / 2, height / 2 - radius - 12);
-        ctx.lineTo(width / 2, height / 2 + radius + 12);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        latitudes.forEach(lat => {
-          const pts = [];
-          for (let lon = 0; lon <= 360; lon += 6) {
-            pts.push(projeter(lat, lon));
-          }
-          for (let i = 0; i < pts.length - 1; i++) {
-            const p1 = pts[i];
-            const p2 = pts[i + 1];
-            ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y);
-            ctx.lineTo(p2.x, p2.y);
-            if (p1.z > 0 && p2.z > 0) {
-              ctx.strokeStyle = lat === 0 ? 'rgba(168, 80, 20, 0.65)' : 'rgba(20, 46, 34, 0.4)';
-              ctx.lineWidth = lat === 0 ? 1.4 : 0.8;
-              ctx.stroke();
-            } else {
-              ctx.strokeStyle = 'rgba(200, 194, 180, 0.2)';
-              ctx.lineWidth = 0.5;
-              ctx.stroke();
-            }
-          }
-        });
-
-        longitudes.forEach(lon => {
-          const pts = [];
-          for (let lat = -90; lat <= 90; lat += 6) {
-            pts.push(projeter(lat, lon));
-          }
-          for (let i = 0; i < pts.length - 1; i++) {
-            const p1 = pts[i];
-            const p2 = pts[i + 1];
-            ctx.beginPath();
-            ctx.moveTo(p1.x, p1.y);
-            ctx.lineTo(p2.x, p2.y);
-            if (p1.z > 0 && p2.z > 0) {
-              ctx.strokeStyle = 'rgba(20, 46, 34, 0.3)';
-              ctx.lineWidth = 0.8;
-              ctx.stroke();
-            } else {
-              ctx.strokeStyle = 'rgba(200, 194, 180, 0.18)';
-              ctx.lineWidth = 0.5;
-              ctx.stroke();
-            }
-          }
-        });
-
-        continents.forEach(pt => {
-          const p = projeter(pt.lat, pt.lon);
-          if (p.z > 0) {
-            if (pt.focal) {
-              ctx.beginPath();
-              ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
-              ctx.strokeStyle = '#A85014';
-              ctx.lineWidth = 1.5;
-              ctx.stroke();
-
-              ctx.beginPath();
-              ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
-              ctx.fillStyle = '#A85014';
-              ctx.fill();
-
-              ctx.font = '10px "JetBrains Mono", monospace';
-              ctx.fillStyle = '#142E22';
-              ctx.fillText(pt.label, p.x + 10, p.y + 3);
-            } else {
-              ctx.beginPath();
-              ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2);
-              ctx.fillStyle = '#142E22';
-              ctx.fill();
-            }
-          }
-        });
-
-        const vitesseActuelle = baseSpeed + extraSpeed;
-        angleY += vitesseActuelle;
-        extraSpeed *= 0.92;
-
-        requestAnimationFrame(animer);
-      }
-
-      requestAnimationFrame(animer);
-    })();
+    // Initialisation avec le Prototype 2 par défaut
+    window.addEventListener('DOMContentLoaded', () => {
+      setLogo('gear');
+    });
   </script>
 </body>
 </html>
